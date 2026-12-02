@@ -2812,7 +2812,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   // ---------- รายงานแบบรูปภาพ (ตาราง ไม่ใช่การ์ด) — บันทึกเป็นรูป / คัดลอก / พิมพ์ ----------
-  var LINE_GROUP = 'ส่วนตัวผู้จัดการ (ทดสอบ)';      // ตรงกับ LINE_TO ใน Apps Script · พร้อมส่งกลุ่มแล้วเปลี่ยนเป็น 'คลังสำนักงานใหญ่'
+  var LINE_GROUP = 'คลังสำนักงานใหญ่';      // ปลายทางของบอท (ตรงกับ LINE_GROUP_NAME ใน Apps Script) · ส่งเฉพาะตอนผู้จัดการกดปุ่ม
   var LINE_ENABLED = true;       // ปุ่มส่งเข้า LINE: รูปเข้าคิว แล้วคอมประจำ (โปรแกรมส่งไลน์ของตกค้าง) ส่งเข้ากลุ่ม
   var reportOpen = false, repState = { box: null, rep: null, busy: false };
   function todayIso() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
@@ -2867,7 +2867,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   var LINE_ERR = {
     no_line_token: 'ยังส่งไม่ได้ — ยังไม่ได้ใส่ LINE_TOKEN ในการตั้งค่าของ Apps Script',
-    no_group: 'ยังส่งไม่ได้ — หาปลายทาง “' + LINE_GROUP + '” ไม่เจอ (บอทต้องอยู่ในกลุ่มนี้ หรือใส่ LINE_GROUP_ID ในการตั้งค่าของ Apps Script)',
+    no_group: 'ยังส่งไม่ได้ — ยังไม่รู้รหัสกลุ่ม “' + LINE_GROUP + '” ให้ใครก็ได้พิมพ์ข้อความในกลุ่ม 1 ครั้ง (บอทต้องอยู่ในกลุ่ม) แล้วกดส่งใหม่',
     quota: 'ไม่ได้ส่ง — โควตาข้อความ LINE เดือนนี้ใกล้หมด',
     bad_image: 'ไม่ได้ส่ง — รูปใหญ่เกินไป', old_script: 'ยังส่งไม่ได้ — ต้องอัปเดตโค้ด Apps Script เป็นรุ่นที่ส่ง LINE ได้ก่อน', pin: 'PIN ไม่ถูกต้อง — เฉพาะผู้จัดการส่งเข้า LINE ได้'
   };
@@ -2875,7 +2875,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var PD = window.PalletDrive, me = PD.user && PD.user(), wk = mondayOf(todayIso());
     if (repState.busy) return;
     var go = function (who) {
-      if (!confirm('ส่งการ์ดรายงานนี้เข้า LINE ' + LINE_GROUP + ' เลยไหม?')) return;
+      if (!confirm('ส่งการ์ดรายงานนี้เข้า LINE กลุ่ม ' + LINE_GROUP + ' เลยไหม?\n(ทุกคนในกลุ่มจะเห็น · ใช้โควตาบอทตามจำนวนสมาชิก)')) return;
       repState.busy = true; msg.textContent = 'กำลังส่งเข้า LINE…';
       var by = whoName(who) || 'ผู้จัดการ';
       fetch(stock.cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
