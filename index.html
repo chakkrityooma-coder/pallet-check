@@ -2813,7 +2813,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   // ---------- รายงานแบบรูปภาพ (ตาราง ไม่ใช่การ์ด) — บันทึกเป็นรูป / คัดลอก / พิมพ์ ----------
   var LINE_GROUP = 'คลังสำนักงานใหญ่';      // ปลายทางของบอท (ตรงกับ LINE_GROUP_NAME ใน Apps Script) · ส่งเฉพาะตอนผู้จัดการกดปุ่ม
-  var LINE_ENABLED = true;       // ปุ่มส่งเข้า LINE: รูปเข้าคิว แล้วคอมประจำ (โปรแกรมส่งไลน์ของตกค้าง) ส่งเข้ากลุ่ม
+  var LINE_ENABLED = false;      // ปุ่มให้บอทส่งเข้า LINE (ปิดไว้: ผู้จัดการส่งเอง — ใช้ปุ่มคัดลอกรูปการ์ด แล้ววางในกลุ่ม)
   var reportOpen = false, repState = { box: null, rep: null, busy: false };
   function todayIso() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   // รายงานรายสัปดาห์เก็บเป็นข้อความในช่อง "หมายเหตุ" ของแถวสัปดาห์นั้น (แผ่น "ยอดรายสัปดาห์") — ใช้สคริปต์เดิมได้ ไม่ต้องแก้โค้ด Apps Script
@@ -3114,14 +3114,51 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (rep.missing.length) L.push('⚠ ไม่มีข้อมูลภาคจ่าย' + rep.missing.join(' / '));
     return L.join('\n');
   }
+  /** รูปแบบ "การ์ดบอท" สำหรับส่งเข้ากลุ่มเอง: หัวเขียว + ตัวเลขหลัก 3 ช่อง + ติดตามรายคัน 3 ช่อง + รูปรายงานเต็ม (หน้าตาเดียวกับการ์ด LINE ของบอท) */
+  function drawCard(rep, rcv) {
+    var W = 1080, S = 2, P = 28, GAP = 14, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+    var cv = document.createElement('canvas'), x = cv.getContext('2d');
+    var f = function (sz, w) { return (w || 400) + ' ' + sz + 'px ' + FONT; };
+    var imgW = W - 2 * P, imgH = Math.round(rcv.height * imgW / rcv.width);
+    var HH = 168, KH = 132, CH = 96, H = HH + P + KH + GAP + CH + GAP + imgH + 22 + 40 + P;
+    cv.width = W * S; cv.height = H * S; x.scale(S, S);
+    var RR = function (xx, yy, w, hh, r, fill, stroke) {
+      x.beginPath(); x.moveTo(xx + r, yy); x.arcTo(xx + w, yy, xx + w, yy + hh, r); x.arcTo(xx + w, yy + hh, xx, yy + hh, r);
+      x.arcTo(xx, yy + hh, xx, yy, r); x.arcTo(xx, yy, xx + w, yy, r); x.closePath();
+      if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1.5; x.stroke(); }
+    };
+    var T = function (t, xx, yy, sz, col, w, al) { x.font = f(sz, w); x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, xx, yy); };
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0E5A34'; x.fillRect(0, 0, W, HH);
+    var now = new Date(), stamp = core.fmtDate(iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))) + ' ' + fmtClock(now);
+    T('TP LOGISTICS', P, 46, 20, '#A7D8BE', 700);
+    T('📊 รายงานตรวจยอดพาเลท', P, 96, 38, '#FFFFFF', 800);
+    T('ข้อมูล ณ ' + stamp + ' · ขาออก ' + rep.ro, P, 138, 20, '#C9E7D5', 400);
+    var y = HH + P, cw = (W - 2 * P - 2 * GAP) / 3;
+    var dcol = rep.diff > 0 ? '#9A3412' : rep.diff < 0 ? '#1E40AF' : '#166534', dbg = rep.diff > 0 ? '#FFEDD5' : rep.diff < 0 ? '#DBEAFE' : '#DCFCE7';
+    [['ปล่อยออก', fmt(rep.out), '#14231B', '#F1F5F3'], ['รับกลับเข้า', fmt(rep.allIn), '#166534', '#DCFCE7'], [rep.diff ? rep.diffWord : 'ครบ', fmt(rep.diffAbs), dcol, dbg]].forEach(function (k, i) {
+      var xx = P + i * (cw + GAP); RR(xx, y, cw, KH, 16, k[3]);
+      T(k[0], xx + cw / 2, y + 44, 22, '#566860', 700, 'center'); T(k[1], xx + cw / 2, y + 106, 52, k[2], 800, 'center');
+    });
+    y += KH + GAP;
+    [['ต้องตาม', rep.nb[0].pal, '#991B1B', '#FEE2E2'], ['ให้ตรวจบันทึก', rep.nb[1].pal, '#9A3412', '#FFEDD5'], ['รถยังวิ่ง', rep.nb[2].pal, '#5B21B6', '#EDE9FE']].forEach(function (k, i) {
+      var xx = P + i * (cw + GAP); RR(xx, y, cw, CH, 14, k[3]);
+      T(k[0], xx + cw / 2, y + 36, 20, k[2], 700, 'center'); T(fmt(k[1]), xx + cw / 2, y + 80, 36, k[2], 800, 'center');
+    });
+    y += CH + GAP;
+    x.drawImage(rcv, P, y, imgW, imgH); RR(P, y, imgW, imgH, 4, null, '#D6E0DA');
+    y += imgH + 22;
+    T('ดูรายละเอียด / กดดูรายชื่อรถ: chakkrityooma-coder.github.io/pallet-check', W / 2, y + 18, 18, '#8A9A92', 400, 'center');
+    return cv;
+  }
   function showReport(box, rep) {
     clear(box); box.hidden = false;
-    var cv = drawReport(rep), url = cv.toDataURL('image/png');
+    var rcv = drawReport(rep), cv = drawCard(rep, rcv), url = cv.toDataURL('image/png');
     var name = 'รายงานพาเลท-' + iso(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))) + '.png';
     var msg = h('span', { class: 'rep-msg', role: 'status' });
     var text = repText(rep);
     var acts = h('div', { class: 'rep-acts' },
-      LINE_ENABLED && stock.cfg ? h('button', { type: 'button', class: 'btn line', text: '🟢 ส่งเข้า LINE ' + LINE_GROUP, onclick: function () { lineSend(cv, rep, msg, lineRow); } }) : null,
+      LINE_ENABLED && stock.cfg ? h('button', { type: 'button', class: 'btn line', text: '🟢 ส่งเข้า LINE ' + LINE_GROUP, onclick: function () { lineSend(rcv, rep, msg, lineRow); } }) : null,
       h('button', { type: 'button', class: 'btn primary', text: '📤 ส่ง (รูป + ข้อความ)', onclick: function () {
         cv.toBlob(function (blob) {
           var file = null; try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { /* เบราว์เซอร์เก่า */ }
