@@ -3116,34 +3116,34 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   /** รูปแบบ "การ์ดบอท" (หน้าตาเดียวกับการ์ด LINE ที่บอทเคยส่ง): หัวเขียว + รูปรายงาน + ปุ่มขยายรูป/เปิดเว็บ */
   function drawCard(rep, rcv) {
-    var W = 690, S = 2, P = 24, G = 16, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+    var W = 1000, S = 2, P = 24, G = 16, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
     var cv = document.createElement('canvas'), x = cv.getContext('2d');
     var f = function (sz, w) { return (w || 400) + ' ' + sz + 'px ' + FONT; };
     var imgW = W - 2 * P, imgH = Math.round(rcv.height * imgW / rcv.width);
-    var HH = 194, KH = 142, CH = 96, FH = 100;
-    var H = HH + P + imgH + 50 + FH;      // ไม่มีช่องตัวเลขแยก (ผู้จัดการขอเอาออก) — ตัวเลขอยู่ในรูปรายงานแล้ว
+    var HH = 118, FH = 80;
+    var H = HH + P + imgH + 40 + FH;      // ไม่มีช่องตัวเลขแยก (ผู้จัดการขอเอาออก) — ตัวเลขอยู่ในรูปรายงานแล้ว
     cv.width = W * S; cv.height = H * S; x.scale(S, S);
     var RR = function (xx, yy, w, hh, r, fill) {
       x.beginPath(); x.moveTo(xx + r, yy); x.arcTo(xx + w, yy, xx + w, yy + hh, r); x.arcTo(xx + w, yy + hh, xx, yy + hh, r);
       x.arcTo(xx, yy + hh, xx, yy, r); x.arcTo(xx, yy, xx + w, yy, r); x.closePath(); x.fillStyle = fill; x.fill();
     };
     var T = function (t, xx, yy, sz, col, w, al) { x.font = f(sz, w); x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, xx, yy); };
-    x.save(); RR(0, 0, W, H, 28, '#FFFFFF'); x.clip();
+    x.save(); RR(0, 0, W, H, 22, '#FFFFFF'); x.clip();
     x.fillStyle = '#0E5A34'; x.fillRect(0, 0, W, HH);
     var now = new Date(), stamp = core.fmtDate(iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))) + ' ' + fmtClock(now);
-    T('TP LOGISTICS', P + 4, 56, 25, '#A7D8BE', 700);
-    T('📊 รายงานตรวจยอดพาเลท', P + 4, 110, 36, '#FFFFFF', 800);
-    var sub = 'ส่ง ' + stamp + ' · ขาออก ' + rep.ro; var sz = 24; x.font = f(sz); while (x.measureText(sub).width > W - 2 * P - 8 && sz > 16) { sz--; x.font = f(sz); }
-    T(sub, P + 4, 160, sz, '#C9E7D5', 400);
+    T('TP LOGISTICS', P + 4, 36, 16, '#A7D8BE', 700);
+    T('📊 รายงานตรวจยอดพาเลท', P + 4, 74, 28, '#FFFFFF', 800);
+    var sub = 'ส่ง ' + stamp + ' · ขาออก ' + rep.ro; var sz = 17; x.font = f(sz); while (x.measureText(sub).width > W - 2 * P - 8 && sz > 16) { sz--; x.font = f(sz); }
+    T(sub, P + 4, 102, sz, '#C9E7D5', 400);
     var y = HH + P;
     x.drawImage(rcv, P, y, imgW, imgH);
-    y += imgH + 34;
-    T('แตะรูปหรือกด “ขยายรูป” เพื่อดูเต็มจอ', W / 2, y, 20, '#8A9A92', 400, 'center');
-    y += 16;
+    y += imgH + 28;
+    T('แตะรูปหรือกด “ขยายรูป” เพื่อดูเต็มจอ', W / 2, y, 16, '#8A9A92', 400, 'center');
+    y += 12;
     x.fillStyle = '#EEF6F1'; x.fillRect(0, y, W, H - y);
     var bw = (W - 2 * P - G) / 2, by = y + 12, bh = FH - 24;
-    RR(P, by, bw, bh, 14, '#DDE7E1'); T('🔍 ขยายรูป', P + bw / 2, by + bh / 2 + 10, 26, '#14231B', 700, 'center');
-    RR(P + bw + G, by, bw, bh, 14, '#0E5A34'); T('📊 เปิดเว็บ', P + bw + G + bw / 2, by + bh / 2 + 10, 26, '#FFFFFF', 700, 'center');
+    RR(P, by, bw, bh, 12, '#DDE7E1'); T('🔍 ขยายรูป', P + bw / 2, by + bh / 2 + 7, 20, '#14231B', 700, 'center');
+    RR(P + bw + G, by, bw, bh, 12, '#0E5A34'); T('📊 เปิดเว็บ', P + bw + G + bw / 2, by + bh / 2 + 7, 20, '#FFFFFF', 700, 'center');
     x.restore();
     return cv;
   }
