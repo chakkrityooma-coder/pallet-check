@@ -3114,41 +3114,48 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (rep.missing.length) L.push('⚠ ไม่มีข้อมูลภาคจ่าย' + rep.missing.join(' / '));
     return L.join('\n');
   }
-  /** รูปแบบ "การ์ดบอท" สำหรับส่งเข้ากลุ่มเอง: หัวเขียว + ตัวเลขหลัก 3 ช่อง + ติดตามรายคัน 3 ช่อง + รูปรายงานเต็ม (หน้าตาเดียวกับการ์ด LINE ของบอท) */
+  /** รูปแบบ "การ์ดบอท" (หน้าตาเดียวกับการ์ด LINE ที่บอทเคยส่ง): หัวเขียว + ตัวเลขหลัก 3 ช่อง + ติดตามรายคัน 3 ช่อง + รูปรายงาน + ปุ่มขยายรูป/เปิดเว็บ */
   function drawCard(rep, rcv) {
-    var W = 1080, S = 2, P = 28, GAP = 14, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+    var W = 690, S = 2, P = 24, G = 16, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
     var cv = document.createElement('canvas'), x = cv.getContext('2d');
     var f = function (sz, w) { return (w || 400) + ' ' + sz + 'px ' + FONT; };
     var imgW = W - 2 * P, imgH = Math.round(rcv.height * imgW / rcv.width);
-    var HH = 168, KH = 132, CH = 96, H = HH + P + KH + GAP + CH + GAP + imgH + 22 + 40 + P;
+    var HH = 194, KH = 142, CH = 96, FH = 100;
+    var H = HH + P + KH + G + CH + G + imgH + 50 + FH;
     cv.width = W * S; cv.height = H * S; x.scale(S, S);
-    var RR = function (xx, yy, w, hh, r, fill, stroke) {
+    var RR = function (xx, yy, w, hh, r, fill) {
       x.beginPath(); x.moveTo(xx + r, yy); x.arcTo(xx + w, yy, xx + w, yy + hh, r); x.arcTo(xx + w, yy + hh, xx, yy + hh, r);
-      x.arcTo(xx, yy + hh, xx, yy, r); x.arcTo(xx, yy, xx + w, yy, r); x.closePath();
-      if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1.5; x.stroke(); }
+      x.arcTo(xx, yy + hh, xx, yy, r); x.arcTo(xx, yy, xx + w, yy, r); x.closePath(); x.fillStyle = fill; x.fill();
     };
     var T = function (t, xx, yy, sz, col, w, al) { x.font = f(sz, w); x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, xx, yy); };
-    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+    x.save(); RR(0, 0, W, H, 28, '#FFFFFF'); x.clip();
     x.fillStyle = '#0E5A34'; x.fillRect(0, 0, W, HH);
     var now = new Date(), stamp = core.fmtDate(iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))) + ' ' + fmtClock(now);
-    T('TP LOGISTICS', P, 46, 20, '#A7D8BE', 700);
-    T('📊 รายงานตรวจยอดพาเลท', P, 96, 38, '#FFFFFF', 800);
-    T('ข้อมูล ณ ' + stamp + ' · ขาออก ' + rep.ro, P, 138, 20, '#C9E7D5', 400);
-    var y = HH + P, cw = (W - 2 * P - 2 * GAP) / 3;
+    T('TP LOGISTICS', P + 4, 56, 25, '#A7D8BE', 700);
+    T('📊 รายงานตรวจยอดพาเลท', P + 4, 110, 36, '#FFFFFF', 800);
+    var sub = 'ส่ง ' + stamp + ' · ขาออก ' + rep.ro; var sz = 24; x.font = f(sz); while (x.measureText(sub).width > W - 2 * P - 8 && sz > 16) { sz--; x.font = f(sz); }
+    T(sub, P + 4, 160, sz, '#C9E7D5', 400);
+    var y = HH + P, cw = (W - 2 * P - 2 * G) / 3;
     var dcol = rep.diff > 0 ? '#9A3412' : rep.diff < 0 ? '#1E40AF' : '#166534', dbg = rep.diff > 0 ? '#FFEDD5' : rep.diff < 0 ? '#DBEAFE' : '#DCFCE7';
     [['ปล่อยออก', fmt(rep.out), '#14231B', '#F1F5F3'], ['รับกลับเข้า', fmt(rep.allIn), '#166534', '#DCFCE7'], [rep.diff ? rep.diffWord : 'ครบ', fmt(rep.diffAbs), dcol, dbg]].forEach(function (k, i) {
-      var xx = P + i * (cw + GAP); RR(xx, y, cw, KH, 16, k[3]);
-      T(k[0], xx + cw / 2, y + 44, 22, '#566860', 700, 'center'); T(k[1], xx + cw / 2, y + 106, 52, k[2], 800, 'center');
+      var xx = P + i * (cw + G); RR(xx, y, cw, KH, 20, k[3]);
+      T(k[0], xx + cw / 2, y + 48, 24, '#566860', 700, 'center'); T(k[1], xx + cw / 2, y + 108, 42, k[2], 800, 'center');
     });
-    y += KH + GAP;
+    y += KH + G;
     [['ต้องตาม', rep.nb[0].pal, '#991B1B', '#FEE2E2'], ['ให้ตรวจบันทึก', rep.nb[1].pal, '#9A3412', '#FFEDD5'], ['รถยังวิ่ง', rep.nb[2].pal, '#5B21B6', '#EDE9FE']].forEach(function (k, i) {
-      var xx = P + i * (cw + GAP); RR(xx, y, cw, CH, 14, k[3]);
-      T(k[0], xx + cw / 2, y + 36, 20, k[2], 700, 'center'); T(fmt(k[1]), xx + cw / 2, y + 80, 36, k[2], 800, 'center');
+      var xx = P + i * (cw + G); RR(xx, y, cw, CH, 16, k[3]);
+      T(k[0], xx + cw / 2, y + 38, 22, k[2], 700, 'center'); T(fmt(k[1]), xx + cw / 2, y + 78, 32, k[2], 800, 'center');
     });
-    y += CH + GAP;
-    x.drawImage(rcv, P, y, imgW, imgH); RR(P, y, imgW, imgH, 4, null, '#D6E0DA');
-    y += imgH + 22;
-    T('ดูรายละเอียด / กดดูรายชื่อรถ: chakkrityooma-coder.github.io/pallet-check', W / 2, y + 18, 18, '#8A9A92', 400, 'center');
+    y += CH + G;
+    x.drawImage(rcv, P, y, imgW, imgH);
+    y += imgH + 34;
+    T('แตะรูปหรือกด “ขยายรูป” เพื่อดูเต็มจอ', W / 2, y, 20, '#8A9A92', 400, 'center');
+    y += 16;
+    x.fillStyle = '#EEF6F1'; x.fillRect(0, y, W, H - y);
+    var bw = (W - 2 * P - G) / 2, by = y + 12, bh = FH - 24;
+    RR(P, by, bw, bh, 14, '#DDE7E1'); T('🔍 ขยายรูป', P + bw / 2, by + bh / 2 + 10, 26, '#14231B', 700, 'center');
+    RR(P + bw + G, by, bw, bh, 14, '#0E5A34'); T('📊 เปิดเว็บ', P + bw + G + bw / 2, by + bh / 2 + 10, 26, '#FFFFFF', 700, 'center');
+    x.restore();
     return cv;
   }
   function showReport(box, rep) {
