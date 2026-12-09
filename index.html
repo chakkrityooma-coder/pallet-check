@@ -3114,13 +3114,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (rep.missing.length) L.push('⚠ ไม่มีข้อมูลภาคจ่าย' + rep.missing.join(' / '));
     return L.join('\n');
   }
-  /** รูปแบบ "การ์ดบอท" (หน้าตาเดียวกับการ์ด LINE ที่บอทเคยส่ง): หัวเขียว + รูปรายงาน + ปุ่มขยายรูป/เปิดเว็บ */
+  /** รูปแบบ "การ์ดบอท": รูปรายงาน + ปุ่มขยายรูป/เปิดเว็บ (ไม่มีหัวการ์ด) */
   function drawCard(rep, rcv) {
     var W = 1000, S = 2, P = 24, G = 16, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
     var cv = document.createElement('canvas'), x = cv.getContext('2d');
     var f = function (sz, w) { return (w || 400) + ' ' + sz + 'px ' + FONT; };
     var imgW = W - 2 * P, imgH = Math.round(rcv.height * imgW / rcv.width);
-    var HH = 118, FH = 80;
+    var HH = 0, FH = 80;      // ไม่มีหัวการ์ด (ผู้จัดการขอเอาออก) — รูปรายงานมีหัวของตัวเองแล้ว
     var H = HH + P + imgH + 40 + FH;      // ไม่มีช่องตัวเลขแยก (ผู้จัดการขอเอาออก) — ตัวเลขอยู่ในรูปรายงานแล้ว
     cv.width = W * S; cv.height = H * S; x.scale(S, S);
     var RR = function (xx, yy, w, hh, r, fill) {
@@ -3129,12 +3129,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     };
     var T = function (t, xx, yy, sz, col, w, al) { x.font = f(sz, w); x.fillStyle = col; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, xx, yy); };
     x.save(); RR(0, 0, W, H, 22, '#FFFFFF'); x.clip();
-    x.fillStyle = '#0E5A34'; x.fillRect(0, 0, W, HH);
-    var now = new Date(), stamp = core.fmtDate(iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))) + ' ' + fmtClock(now);
-    T('TP LOGISTICS', P + 4, 36, 16, '#A7D8BE', 700);
-    T('📊 รายงานตรวจยอดพาเลท', P + 4, 74, 28, '#FFFFFF', 800);
-    var sub = 'ส่ง ' + stamp + ' · ขาออก ' + rep.ro; var sz = 17; x.font = f(sz); while (x.measureText(sub).width > W - 2 * P - 8 && sz > 16) { sz--; x.font = f(sz); }
-    T(sub, P + 4, 102, sz, '#C9E7D5', 400);
     var y = HH + P;
     x.drawImage(rcv, P, y, imgW, imgH);
     y += imgH + 28;
