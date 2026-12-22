@@ -2879,7 +2879,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       repState.busy = true; msg.textContent = 'กำลังส่งเข้า LINE…';
       var by = whoName(who) || 'ผู้จัดการ';
       fetch(stock.cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ token: stock.cfg.token, action: 'line', week: wk, image: cv.toDataURL('image/jpeg', 0.9), by: by }) })   // ไม่ส่ง data → สคริปต์ส่งเป็นรูปอย่างเดียว (ไม่มีหัวการ์ด/ช่องตัวเลข)
+        body: JSON.stringify({ token: stock.cfg.token, action: 'line', week: wk, image: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height, by: by }) })   // ไม่ส่ง data → สคริปต์รุ่นเก่าส่งเป็นรูปอย่างเดียว · รุ่นใหม่ส่งการ์ดรูป+ปุ่ม
         .then(function (r) { return r.text().then(function (t) {
           try { return JSON.parse(t); } catch (e) {          // สคริปต์ล้ม → หน้า error ของ Google: ดึงข้อความ error ออกมาแสดง
             var m = /(Exception|Error|ข้อผิดพลาด)[^<]{0,200}/.exec(t.replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
