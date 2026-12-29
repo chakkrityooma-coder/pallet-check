@@ -1947,7 +1947,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
    *  - ไม่ระบุ from: ไฟล์ล่าสุดไฟล์เดียว (เหมือนเดิม)
    *  - ระบุ from (YYYY-MM-DD): ชื่อมีเดือน/ปี → เดือนต้อง >= เดือนของ from · ชื่อไม่มีเดือน → เวลาแก้ไขต้อง >= from
    */
+  // ไฟล์สำเนา ("สำเนาของ …" / "Copy of …") ซ้ำกับไฟล์จริง → ไม่ดึง ไม่งั้นนับเที่ยวซ้ำ (ยอดปล่อยออกเกิน)
+  function isCopy(title) { return /^\s*(สำเนาของ|สำเนา\s|copy of\s)/i.test(String(title || '')); }
   function pickFiles(files, from) {
+    files = files.filter(function (f) { return !isCopy(f.title); });
     if (!from) return files.slice(0, 1);
     var ym = (+from.slice(0, 4)) * 12 + (+from.slice(5, 7) - 1);
     return files.filter(function (f) {
@@ -2158,7 +2161,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   var api = { SOURCES: SOURCES, SERVER: SERVER, TOOLS: TOOLS, mode: null, available: available, pull: pull, explain: explain, unwrap: unwrap, b64ToBuffer: b64ToBuffer,
-    parseCfg: parseCfg, webConfig: webConfig, resetWeb: resetWeb, saveCfg: saveCfg, webCapable: webCapable, stockCfg: stockCfg, hasLock: hasLock, lockHas: lockHas, unlock: unlock, verify: verify, user: user, normPin: normPin, lockId: lockId, lockStale: lockStale, pickFiles: pickFiles, fileMonth: fileMonth,
+    parseCfg: parseCfg, webConfig: webConfig, resetWeb: resetWeb, saveCfg: saveCfg, webCapable: webCapable, stockCfg: stockCfg, hasLock: hasLock, lockHas: lockHas, unlock: unlock, verify: verify, user: user, normPin: normPin, lockId: lockId, lockStale: lockStale, pickFiles: pickFiles, isCopy: isCopy, fileMonth: fileMonth,
     _reset: function () { mcpPromise = null; api.mode = null; } };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PalletDrive = api;
