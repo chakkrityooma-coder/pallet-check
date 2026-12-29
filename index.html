@@ -2853,9 +2853,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     el.hidden = false; el.className = 'rep-due ' + (r ? 'done' : 'todo');
     el.textContent = r ? '✓ บันทึกรายงานสัปดาห์นี้แล้ว' : '⚠ สัปดาห์นี้ยังไม่ได้บันทึกรายงาน';
   }
+  // ลิงก์ …#report (ปุ่ม "เปิดเว็บ" ในการ์ด LINE ส่วนตัว): ดึงข้อมูลครบแล้วเปิดรายงานให้เลยครั้งเดียว · ไฟล์ดึงไม่ครบ → ไม่เปิด (ให้เห็นคำเตือนก่อน) · ไม่ส่งไลน์เอง
+  var autoReport = location.hash === '#report';
+  function openReportOnce() {
+    if (!autoReport || driveBusy || !stock.loaded || state.driveBad || !repState.box || !repState.box.isConnected) return;
+    autoReport = false; reportOpen = true; showReport(repState.box, repState.rep);
+    if (repState.box.scrollIntoView) repState.box.scrollIntoView({ block: 'start' });
+  }
   function repRefresh() {
     stock.loaded = true; repDue();
     if (reportOpen && repState.box && repState.rep) showReport(repState.box, repState.rep);
+    openReportOnce();
   }
   // ---------- ส่งรูปรายงานเข้า LINE: เว็บแอปเก็บยอด (Apps Script) เก็บรูปใน Drive แล้วให้บอทส่งเข้ากลุ่ม ----------
   function lineInfo(row, extra) {
@@ -3863,7 +3871,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }).catch(function (e) {
       $('#drive-msg').textContent = window.PalletDrive.explain(e);
       state.driveNote = 'ดึงจาก Drive ไม่สำเร็จ'; state.driveBad = 1;
-    }).then(function () { driveBusy = false; $('#btn-drive').disabled = false; syncInputs(); });
+    }).then(function () { driveBusy = false; $('#btn-drive').disabled = false; syncInputs(); openReportOnce(); });
   }
   function whoName(u) { return u ? (u.n || 'ผู้จัดการ') + (u.d ? ' (' + u.d + ')' : '') : ''; }
   function showWho() {
