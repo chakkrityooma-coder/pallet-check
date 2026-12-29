@@ -2974,6 +2974,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var r = stock.rows && stock.rows[0];
     return r && STOCK_F.some(function (f) { return r[f] != null; }) ? r : null;
   }
+  /** ยอดรวมคงคลัง · กรอกไม่ครบทุกช่อง → null (ไม่แสดงยอดรวมที่ไม่ครบ) */
+  function stockSum(r) { return STOCK_F.every(function (k) { return r[k] != null; }) ? STOCK_F.reduce(function (a, k) { return a + r[k]; }, 0) : null; }
   function drawReport(rep) {
     // หน้าตาเหมือนการ์ดบนหน้าเว็บ (ส่วนที่ 1–2) + ยอดพาเลทคงคลัง (ส่วนที่ 3)
     var W = 1200, S = 2, P = 28, GAP = 14, FONT = 'system-ui,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
@@ -3006,10 +3008,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1.5; x.stroke(); }
       });
     };
-    var num = function (xx, yy, n, unit, col, pre) {          // ตัวเลขใหญ่ + หน่วย
-      var cx = xx;
-      if (pre) { T(pre, cx, yy, 26, col, 800); cx += tw(pre, 26, 800) + 8; }
-      T(n, cx, yy, 46, col, 800); cx += tw(n, 46, 800) + 6; T(unit, cx, yy, 15, col, 600);
+    var num = function (xx, yy, n, unit, col, pre, maxW) {          // ตัวเลขใหญ่ + หน่วย · maxW: กว้างเกิน → ย่อทั้งแถวให้อยู่ในกรอบ
+      var cx = xx, full = (pre ? tw(pre, 26, 800) + 8 : 0) + tw(n, 46, 800) + 6 + tw(unit, 15, 600), k = maxW && full > maxW ? maxW / full : 1;
+      if (pre) { T(pre, cx, yy, 26 * k, col, 800); cx += tw(pre, 26 * k, 800) + 8 * k; }
+      T(n, cx, yy, 46 * k, col, 800); cx += tw(n, 46 * k, 800) + 6 * k; T(unit, cx, yy, 15 * k, col, 600);
     };
     var head = function (no, title, sub) {
       ops.push((function (yy) { return function () { x.beginPath(); x.arc(P + 15, yy + 15, 15, 0, Math.PI * 2); x.fillStyle = C.brand; x.fill(); }; })(y));
@@ -3049,7 +3051,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var xx = P + i * (cw + GAP), yy = y, ty = yy + ip + 18;
       RR(xx, yy, cw, ch, 14, c.bg, c.st, c.lw);
       T(c.lab, xx + ip, ty, fit(c.lab, iw, 16, 800), c.lc, 800);
-      num(xx + ip, ty + 50, c.n, 'พาเลท', c.nc, c.pre); ty += 76;
+      num(xx + ip, ty + 50, c.n, 'พาเลท', c.nc, c.pre, iw); ty += 76;
       ty += TW(c.d, xx + ip, ty, iw, 13, c.dc, 400);
       (c.extra || []).forEach(function (e) { ty += 4; ty += TW(e, xx + ip, ty + 2, iw, 13, c.lc, 700); });
       if (c.foot) T(c.foot, xx + ip, yy + ch - ip, 14, c.fc, 700);
@@ -3077,9 +3079,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     // ===== ส่วนที่ 3: ยอดพาเลทคงคลัง =====
     var st = latestStock();
-    head(3, 'ยอดพาเลทคงคลัง', st ? 'สัปดาห์ ' + weekText(st.week) + (st.updatedBy ? ' · แก้ไขล่าสุด ' + st.updatedBy + (st.updatedAt ? ' ' + fmtStamp(st.updatedAt) : '') : '') : 'ยังไม่มียอดที่บันทึกไว้');
+    head(3, 'ยอดพาเลทคงคลัง', st ? 'สัปดาห์ ' + weekText(st.week) + (st.updatedAt ? ' · แก้ไขล่าสุด ' + fmtStamp(st.updatedAt) : '') : 'ยังไม่มียอดที่บันทึกไว้');
     if (st) {
-      var tot = 0; STOCK_F.forEach(function (k) { tot += st[k] || 0; });
+      var tot = stockSum(st);
       var SL = [['อีคอม', 'คลัง 3', st.ecom3, C.short, C.shortBg], ['อีคอม', 'คลัง 4', st.ecom4, C.short, C.shortBg], ['องค์กร', 'คลัง 2', st.org2, C.over, C.overBg],
         ['ภาคจ่าย', 'หมุนเวียน', st.dispatch, C.ok, C.okBg], ['รวม', 'ทั้งหมด', tot, '#fff', C.brand]];
       var h4 = 128;
@@ -3088,7 +3090,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         RR(xx, y, cw, h4, 14, last ? C.brand : C.s2, last ? null : C.line);
         var pw = tw(s2[0], 13, 800) + 20; RR(xx + 16, y + 16, pw, 22, 11, last ? 'rgba(255,255,255,.2)' : s2[4]); T(s2[0], xx + 26, y + 32, 13, last ? '#fff' : s2[3], 800);
         T(s2[1], xx + 16, y + 64, 17, last ? '#fff' : C.ink, 800);
-        num(xx + 16, y + 112, s2[2] == null ? '–' : fmt(s2[2]), s2[2] == null ? 'ยังไม่กรอก' : 'พาเลท', last ? '#fff' : s2[2] == null ? C.mut : C.ink);
+        num(xx + 16, y + 112, s2[2] == null ? '–' : fmt(s2[2]), s2[2] == null ? (last ? 'กรอกไม่ครบ' : 'ยังไม่กรอก') : 'พาเลท', last ? '#fff' : s2[2] == null ? C.mut : C.ink, '', cw - 32);
       });
       y += h4 + 18;
     }
@@ -3110,9 +3112,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       '🚚 ติดตามรายคัน ' + fmt(rep.nbPal) + ' พาเลท: ' + rep.nb.map(function (u) { return (u.tag === 'ปกติ' ? 'รถยังวิ่ง' : u.tag) + ' ' + fmt(u.pal); }).join(' · ')];
     var st = latestStock();
     if (st) {
-      var tot = 0; STOCK_F.forEach(function (k) { tot += st[k] || 0; });
+      var tot = stockSum(st);
       var v = function (k) { return st[k] == null ? '–' : fmt(st[k]); };
-      L.push('📦 คงคลัง (สัปดาห์ ' + core.fmtDate(st.week) + '): อีคอม คลัง 3 ' + v('ecom3') + ' · คลัง 4 ' + v('ecom4') + ' · องค์กร คลัง 2 ' + v('org2') + ' · ภาคจ่าย ' + v('dispatch') + ' · รวม ' + fmt(tot));
+      L.push('📦 คงคลัง (สัปดาห์ ' + core.fmtDate(st.week) + '): อีคอม คลัง 3 ' + v('ecom3') + ' · คลัง 4 ' + v('ecom4') + ' · องค์กร คลัง 2 ' + v('org2') + ' · ภาคจ่าย ' + v('dispatch') + ' · รวม ' + (tot == null ? 'กรอกไม่ครบ' : fmt(tot)));
     }
     if (rep.missing.length) L.push('⚠ ไม่มีข้อมูลภาคจ่าย' + rep.missing.join(' / '));
     return L.join('\n');
